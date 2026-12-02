@@ -1,3 +1,7 @@
 node_modules/
 .next/
 .DS_Store
+
+# vertical video work files
+tools/vertical-video/.work/
+out/
