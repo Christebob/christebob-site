@@ -17,6 +17,9 @@ export default function Reader() {
   // while a smooth scroll is still moving.
   const target = useRef(0);
   const keyAt = useRef(0);
+  // The picture shown big (spread number), or null. On a phone held upright it
+  // is turned sideways so a 16:9 spread fills the screen.
+  const [big, setBig] = useState<number | null>(null);
 
   // Track which beat is on screen.
   useEffect(() => {
@@ -72,6 +75,10 @@ export default function Reader() {
   // Keyboard: arrows, space, page keys.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (big !== null) {
+        if (e.key === 'Escape') setBig(null);
+        return;
+      }
       keyAt.current = Date.now();
       if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) {
         e.preventDefault();
@@ -83,7 +90,7 @@ export default function Reader() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goTo]);
+  }, [goTo, big]);
 
   return (
     <main className={`${andika.className} fixed inset-0 bg-[#10233f] text-white`}>
@@ -128,26 +135,46 @@ export default function Reader() {
         {BEATS.map((beat, i) => {
           const near = Math.abs(i - active) <= 2;
           const on = i === active;
-          const pos = beat.side === 'left' ? '22% 50%' : beat.side === 'right' ? '78% 50%' : '50% 50%';
+          // The slow zoom leans toward the half of the spread these words belong to.
+          const origin = beat.side === 'left' ? '25% 50%' : beat.side === 'right' ? '75% 50%' : '50% 50%';
           return (
             <section
               key={i}
               data-i={i}
               className="relative flex h-full w-full snap-start snap-always flex-col overflow-hidden landscape:flex-row"
             >
-              {/* Picture */}
-              <div className="relative min-h-0 flex-1 overflow-hidden bg-[#0b1a30]">
+              {/* Picture: always the whole spread. A soft, blurred copy fills the
+                  space behind it so a 16:9 picture sits well on an upright phone. */}
+              <button
+                type="button"
+                onClick={() => setBig(beat.spread)}
+                aria-label="See the picture big"
+                className="relative min-h-0 flex-1 cursor-zoom-in overflow-hidden bg-[#0b1a30]"
+              >
                 {near && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={BOOK.art(beat.spread)}
-                    alt=""
-                    decoding="async"
-                    className={`reader-art absolute inset-0 h-full w-full object-cover landscape:object-contain ${on ? 'reader-art-on' : ''}`}
-                    style={{ objectPosition: pos }}
-                  />
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={BOOK.art(beat.spread)}
+                      alt=""
+                      aria-hidden
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl landscape:hidden"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={BOOK.art(beat.spread)}
+                      alt=""
+                      decoding="async"
+                      className={`reader-art absolute inset-0 h-full w-full object-contain ${on ? 'reader-art-on' : ''}`}
+                      style={{ transformOrigin: origin }}
+                    />
+                  </>
                 )}
-              </div>
+                <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/45 px-3 py-1.5 text-xs font-bold backdrop-blur landscape:hidden">
+                  ⤢ Tap to see it big
+                </span>
+              </button>
 
               {/* Words */}
               {beat.kind === 'cover' ? (
@@ -186,7 +213,32 @@ export default function Reader() {
         })}
       </div>
 
+      {/* Big picture: sideways on an upright phone, plain on anything wider. */}
+      {big !== null && (
+        <div
+          role="dialog"
+          aria-label="The picture, big"
+          onClick={() => setBig(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={BOOK.art(big)} alt="" className="reader-big max-h-full max-w-full object-contain" />
+          <span className="absolute left-3 top-3 rounded-full bg-white/15 px-4 py-2 text-sm font-bold">
+            ✕ Tap to close
+          </span>
+        </div>
+      )}
+
       <style jsx global>{`
+        @media (orientation: portrait) {
+          .reader-big {
+            width: 100dvh;
+            height: 100dvw;
+            max-width: none;
+            max-height: none;
+            transform: rotate(90deg);
+          }
+        }
         .reader-art {
           transform: scale(1.02);
           transition: transform 6s ease-out;
