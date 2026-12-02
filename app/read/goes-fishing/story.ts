@@ -16,12 +16,14 @@ export const BOOK = {
   title: 'Christebob Goes Fishing',
   author: 'Christopher Coyne',
   art: (spread: number) => `/books/goes-fishing/spread-${String(spread).padStart(2, '0')}.jpg`,
-  // Chris's narration: one file per line, GF-00 (the title) to GF-31 (The End),
-  // numbered as in Christebob-Script-GoesFishingNarration-2026-12-01.pdf.
-  audio: (line: number) => `/books/goes-fishing/audio/GF-${String(line).padStart(2, '0')}.mp3`,
+  // Chris's narration, one file per line per language (spec: multi-language
+  // narration). GF-00 (the title) to GF-31 (The End), e.g. audio/en/GF-07.mp3.
+  // Language codes are ISO 639-1 (en, es, fr, ...).
+  audio: (line: number, lang = 'en') =>
+    `/books/goes-fishing/audio/${lang}/GF-${String(line).padStart(2, '0')}.mp3`,
 };
 
-// Turn on once the narration files are in /public/books/goes-fishing/audio/.
+// Turn on once the narration files are in /public/books/goes-fishing/audio/en/.
 export const NARRATION_READY = false;
 
 export const BEATS: Beat[] = [
