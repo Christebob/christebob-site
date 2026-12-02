@@ -1,5 +1,6 @@
 'use client';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function Page() {
   return (
@@ -21,6 +22,12 @@ export default function Page() {
               <strong>It's perfectly designed for a world where AI thinks the same way.</strong>
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+              <Link
+                href="/read/goes-fishing"
+                className="bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-bold py-4 px-8 rounded-full text-lg shadow-lg transition-all transform hover:scale-105 text-center"
+              >
+                Read Christebob Goes Fishing
+              </Link>
               <button className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-full text-lg shadow-lg transition-all transform hover:scale-105">
                 Join the Adventure
               </button>

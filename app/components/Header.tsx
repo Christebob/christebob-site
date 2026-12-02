@@ -4,11 +4,14 @@ import { usePathname } from 'next/navigation';
 
 export default function Header() {
   const pathname = usePathname();
+  // The book reader is full screen; it has its own Close button.
+  if (pathname?.startsWith('/read')) return null;
 
   const links = [
     { href: '/', label: 'Home' },
     { href: '/about', label: 'About' },
     { href: '/hello', label: 'Hello' },
+    { href: '/read/goes-fishing', label: 'Read the Book' },
     { href: '/watch', label: 'Watch Video' },
     { href: '/media', label: 'Media Center' },
   ];
